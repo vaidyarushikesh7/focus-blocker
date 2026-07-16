@@ -1,0 +1,72 @@
+/* Hide every YouTube Shorts entry point.
+   All rules gated on html.fb-hide-shorts so the toggle in the
+   extension can switch them off without a reload. */
+
+/* --- Left sidebar / guide --- */
+html.fb-hide-shorts ytd-guide-entry-renderer:has(a[title="Shorts"]),
+html.fb-hide-shorts ytd-guide-entry-renderer:has(a[href="/shorts"]),
+html.fb-hide-shorts ytd-mini-guide-entry-renderer[aria-label="Shorts"],
+html.fb-hide-shorts ytd-mini-guide-entry-renderer:has(a[title="Shorts"]) {
+  display: none !important;
+}
+
+/* --- Home feed shorts shelves --- */
+html.fb-hide-shorts ytd-rich-shelf-renderer[is-shorts],
+html.fb-hide-shorts ytd-rich-section-renderer:has(ytd-rich-shelf-renderer[is-shorts]),
+html.fb-hide-shorts ytd-reel-shelf-renderer,
+html.fb-hide-shorts ytd-rich-section-renderer:has(ytm-shorts-lockup-view-model),
+html.fb-hide-shorts grid-shelf-view-model:has(ytm-shorts-lockup-view-model) {
+  display: none !important;
+}
+
+/* --- Individual shorts cards (search, recommendations, grids) --- */
+html.fb-hide-shorts ytd-video-renderer:has(a[href^="/shorts"]),
+html.fb-hide-shorts ytd-rich-item-renderer:has(a[href^="/shorts"]),
+html.fb-hide-shorts ytd-grid-video-renderer:has(a[href^="/shorts"]),
+html.fb-hide-shorts ytd-compact-video-renderer:has(a[href^="/shorts"]),
+html.fb-hide-shorts ytd-reel-item-renderer,
+html.fb-hide-shorts ytm-shorts-lockup-view-model,
+html.fb-hide-shorts ytm-shorts-lockup-view-model-v2 {
+  display: none !important;
+}
+
+/* --- "Shorts" filter chip in search / channel tabs --- */
+html.fb-hide-shorts yt-chip-cloud-chip-renderer:has(yt-formatted-string[title="Shorts"]) {
+  display: none !important;
+}
+
+/* --- Channel page Shorts tab --- */
+html.fb-hide-shorts tp-yt-paper-tab:has(> .tab-content[title="Shorts"]),
+html.fb-hide-shorts yt-tab-shape[tab-title="Shorts"] {
+  display: none !important;
+}
+
+/* --- Mobile (m.youtube.com) bottom pivot bar --- */
+html.fb-hide-shorts ytm-pivot-bar-item-renderer:has(.pivot-shorts),
+html.fb-hide-shorts ytm-pivot-bar-item-renderer:has([aria-label="Shorts"]) {
+  display: none !important;
+}
+
+/* ===========================================================
+   Distraction-free YouTube (html.fb-hide-ytfeed)
+   Kills the home feed + watch-page recommendations + end screen.
+   Search, subscriptions, and the video player stay usable.
+   =========================================================== */
+
+/* Home feed grid */
+html.fb-hide-ytfeed ytd-browse[page-subtype="home"] ytd-rich-grid-renderer,
+html.fb-hide-ytfeed ytd-browse[page-subtype="home"] #contents.ytd-rich-grid-renderer {
+  display: none !important;
+}
+
+/* Watch-page "Up next" / recommendations sidebar */
+html.fb-hide-ytfeed #related,
+html.fb-hide-ytfeed ytd-watch-next-secondary-results-renderer {
+  display: none !important;
+}
+
+/* End-screen video suggestions over the player */
+html.fb-hide-ytfeed .ytp-endscreen-content,
+html.fb-hide-ytfeed .ytp-ce-element {
+  display: none !important;
+}

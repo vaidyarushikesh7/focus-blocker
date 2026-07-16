@@ -1,0 +1,7 @@
+/* Distraction-free LinkedIn (html.fb-df). Hides the home feed; search,
+   messaging, notifications, jobs, and profiles stay usable. Best-effort. */
+html.fb-df .scaffold-finite-scroll__content,
+html.fb-df div[data-finite-scroll-hotkey-context="FEED"],
+html.fb-df main .feed-outlet {
+  display: none !important;
+}

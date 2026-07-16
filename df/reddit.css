@@ -1,0 +1,8 @@
+/* Distraction-free Reddit (html.fb-df). Best-effort selectors, Reddit's DOM
+   changes often. Hides the scrolling feed; search, comments, and direct posts
+   stay usable. */
+html.fb-df shreddit-feed,
+html.fb-df div[data-testid="posts-list"],
+html.fb-df .ListingLayout-backgroundContainer shreddit-feed {
+  display: none !important;
+}

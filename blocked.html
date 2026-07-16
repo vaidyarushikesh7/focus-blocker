@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Blocked - Focus Blocker</title>
+  <style>
+    :root {
+      --bg: #080808;
+      --surface: #101010;
+      --border: #1a1a1a;
+      --white: #ffffff;
+      --text: #f0f0f0;
+      --muted: #484848;
+      --dim: #252525;
+      --red: #ff4040;
+      --green: #00e676;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      height: 100%;
+    }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--bg);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", system-ui, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      color: var(--text);
+      padding: 32px 24px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* subtle vignette */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background: radial-gradient(ellipse 80% 60% at 50% 50%, transparent 40%, rgba(0,0,0,0.6) 100%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* faint grid pattern */
+    body::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(var(--border) 1px, transparent 1px),
+        linear-gradient(90deg, var(--border) 1px, transparent 1px);
+      background-size: 48px 48px;
+      opacity: 0.4;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .card {
+      position: relative;
+      z-index: 1;
+      max-width: 520px;
+      width: 100%;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0;
+    }
+
+    /* logo mark */
+    .logo-mark {
+      color: var(--muted);
+      display: flex;
+      margin-bottom: 32px;
+      animation: breathe 4s ease-in-out infinite;
+    }
+    @keyframes breathe {
+      0%, 100% { opacity: 0.4; transform: scale(1); }
+      50% { opacity: 0.7; transform: scale(1.04); }
+    }
+
+    .label {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 16px;
+    }
+
+    h1 {
+      font-size: clamp(32px, 6vw, 52px);
+      font-weight: 800;
+      letter-spacing: -0.04em;
+      color: var(--white);
+      line-height: 1.05;
+      margin-bottom: 20px;
+    }
+
+    .host-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 28px;
+      padding: 7px 16px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 100px;
+    }
+    .host-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--red);
+      flex-shrink: 0;
+    }
+    #host {
+      font-family: ui-monospace, "SF Mono", Menlo, monospace;
+      font-size: 13px;
+      color: var(--text);
+      letter-spacing: -0.01em;
+    }
+
+    .message {
+      font-size: 15px;
+      color: var(--muted);
+      line-height: 1.7;
+      max-width: 360px;
+      margin-bottom: 32px;
+    }
+
+    /* goal card */
+    #goal {
+      width: 100%;
+      max-width: 380px;
+      margin-bottom: 28px;
+      padding: 16px 20px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      text-align: left;
+      display: none;
+    }
+    #goal small {
+      display: block;
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+    #goal strong, #goal {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    /* actions */
+    .actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .btn {
+      font: inherit;
+      cursor: pointer;
+      border-radius: 10px;
+      padding: 12px 24px;
+      font-weight: 600;
+      font-size: 13px;
+      letter-spacing: 0.02em;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: opacity 0.15s, background 0.15s, border-color 0.15s;
+      border: none;
+    }
+    .btn-primary {
+      background: var(--white);
+      color: var(--bg);
+    }
+    .btn-primary:hover { opacity: 0.88; }
+    .btn-ghost {
+      background: transparent;
+      color: var(--muted);
+      border: 1px solid var(--dim);
+    }
+    .btn-ghost:hover { color: var(--text); border-color: #3a3a3a; }
+
+    /* divider line above actions */
+    .sep {
+      width: 40px;
+      height: 1px;
+      background: var(--dim);
+      margin-bottom: 28px;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="logo-mark">
+      <svg width="52" height="52" viewBox="0 0 24 24" fill="none">
+        <circle cx="12" cy="12" r="9.5" stroke="currentColor" stroke-width="1.25"/>
+        <line x1="12" y1="2" x2="12" y2="6" stroke="currentColor" stroke-width="1.25" stroke-linecap="round"/>
+        <line x1="12" y1="18" x2="12" y2="22" stroke="currentColor" stroke-width="1.25" stroke-linecap="round"/>
+        <line x1="2" y1="12" x2="6" y2="12" stroke="currentColor" stroke-width="1.25" stroke-linecap="round"/>
+        <line x1="18" y1="12" x2="22" y2="12" stroke="currentColor" stroke-width="1.25" stroke-linecap="round"/>
+        <circle cx="12" cy="12" r="2" fill="currentColor"/>
+      </svg>
+    </div>
+
+    <div class="label">Blocked</div>
+
+    <h1>Not now.</h1>
+
+    <div class="host-wrap">
+      <div class="host-dot"></div>
+      <span id="host">this site</span>
+    </div>
+
+    <p class="message">You blocked this to protect your focus.<br>Go do the thing that actually matters.</p>
+
+    <div id="goal"></div>
+
+    <div class="sep"></div>
+
+    <div class="actions">
+      <a class="btn btn-primary" id="goalBtn" style="display:none;">Go to your goal →</a>
+      <button class="btn btn-primary" id="back">← Take me back</button>
+      <button class="btn btn-ghost" id="manage">Settings</button>
+    </div>
+  </div>
+
+  <script src="blocked.js"></script>
+</body>
+</html>

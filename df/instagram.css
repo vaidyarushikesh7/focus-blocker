@@ -1,0 +1,14 @@
+/* Distraction-free Instagram (html.fb-df). Kills the biggest time-sinks,
+   Reels and Explore, at their entry points and pages. DMs, profile, and
+   posting stay usable. Best-effort selectors. */
+html.fb-df a[href="/reels/"],
+html.fb-df a[href^="/explore/"],
+html.fb-df a[href="/explore/"],
+html.fb-df svg[aria-label="Reels"],
+html.fb-df svg[aria-label="Explore"] {
+  display: none !important;
+}
+/* Reels tray injected into the home feed */
+html.fb-df section:has(> div a[href*="/reels/"]) {
+  display: none !important;
+}

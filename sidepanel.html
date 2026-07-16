@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Focus Planner</title>
+  <style>
+    :root {
+      --bg: #080808;
+      --surface: #111111;
+      --surface-2: #181818;
+      --surface-3: #202020;
+      --border: #1e1e1e;
+      --border-2: #2a2a2a;
+      --white: #ffffff;
+      --text: #f0f0f0;
+      --text-2: #a0a0a0;
+      --muted: #585858;
+      --dim: #2e2e2e;
+      --green: #00e676;
+      --blue: #4488ff;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { height: 100%; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", system-ui, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      height: 100%;
+    }
+
+    /* ── HEADER ── */
+    header {
+      padding: 14px 16px 13px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+    }
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .logo { color: var(--white); display: flex; }
+    .header-text { }
+    .header-title {
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text);
+    }
+    .header-sub {
+      font-size: 10px;
+      color: var(--muted);
+      margin-top: 2px;
+      letter-spacing: 0.02em;
+    }
+    #clear {
+      background: transparent;
+      color: var(--muted);
+      border: 1px solid var(--border-2);
+      padding: 5px 12px;
+      font: inherit;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: color 0.15s, border-color 0.15s;
+    }
+    #clear:hover { color: var(--text); border-color: var(--dim); }
+
+    /* ── THREAD ── */
+    #thread {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      scrollbar-width: thin;
+      scrollbar-color: var(--dim) transparent;
+    }
+    #thread::-webkit-scrollbar { width: 4px; }
+    #thread::-webkit-scrollbar-track { background: transparent; }
+    #thread::-webkit-scrollbar-thumb { background: var(--dim); border-radius: 4px; }
+
+    .bubble {
+      max-width: 88%;
+      padding: 10px 14px;
+      border-radius: 14px;
+      font-size: 13px;
+      line-height: 1.55;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .user {
+      align-self: flex-end;
+      background: var(--white);
+      color: #0a0a0a;
+      border-bottom-right-radius: 4px;
+      font-weight: 500;
+    }
+    .bot {
+      align-self: flex-start;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text-2);
+      border-bottom-left-radius: 4px;
+    }
+    .sys {
+      align-self: center;
+      color: var(--muted);
+      font-size: 11px;
+      text-align: center;
+      letter-spacing: 0.02em;
+    }
+
+    /* plan card */
+    .plan {
+      align-self: stretch;
+      background: var(--surface);
+      border: 1px solid var(--border-2);
+      border-radius: 14px;
+      padding: 16px;
+    }
+    .plan h3 {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--white);
+      margin-bottom: 8px;
+      letter-spacing: -0.01em;
+    }
+    .plan .summary {
+      color: var(--text-2);
+      font-size: 12px;
+      line-height: 1.6;
+      margin-bottom: 12px;
+    }
+    .plan h4 {
+      font-size: 9px;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      margin: 12px 0 6px;
+    }
+    .chips { display: flex; flex-wrap: wrap; gap: 5px; }
+    .chip {
+      background: var(--surface-2);
+      border: 1px solid var(--border-2);
+      border-radius: 6px;
+      padding: 3px 8px;
+      font-size: 11px;
+      font-family: ui-monospace, "SF Mono", Menlo, monospace;
+      color: var(--text-2);
+    }
+    .plan ul {
+      margin: 0;
+      padding-left: 16px;
+      font-size: 12px;
+      color: var(--text-2);
+      line-height: 1.6;
+    }
+    .plan li { margin: 3px 0; }
+    .plan .meta { font-size: 12px; color: var(--text-2); }
+    .plan .apply {
+      width: 100%;
+      margin-top: 14px;
+      padding: 10px;
+      font: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      background: var(--white);
+      color: var(--bg);
+      border: none;
+      border-radius: 9px;
+      cursor: pointer;
+      transition: opacity 0.15s;
+    }
+    .plan .apply:hover { opacity: 0.88; }
+    button.ok { background: var(--green); color: #060606; }
+
+    /* ── FOOTER ── */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 12px 14px;
+      flex-shrink: 0;
+      background: var(--bg);
+    }
+    .deadline {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 11px;
+      color: var(--muted);
+      margin-bottom: 10px;
+      letter-spacing: 0.02em;
+    }
+    .deadline input[type="date"] {
+      font: inherit;
+      font-size: 11px;
+      background: var(--surface-2);
+      border: 1px solid var(--border-2);
+      color: var(--text-2);
+      border-radius: 7px;
+      padding: 4px 8px;
+      outline: none;
+      color-scheme: dark;
+    }
+    .deadline input[type="date"]:focus { border-color: #3a3a3a; }
+
+    .composer {
+      display: flex;
+      gap: 8px;
+      align-items: flex-end;
+    }
+    textarea {
+      flex: 1;
+      resize: none;
+      font: inherit;
+      font-size: 13px;
+      background: var(--surface-2);
+      border: 1px solid var(--border-2);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 9px 12px;
+      height: 40px;
+      outline: none;
+      transition: border-color 0.15s;
+      line-height: 1.4;
+    }
+    textarea::placeholder { color: var(--muted); }
+    textarea:focus { border-color: #3a3a3a; }
+
+    .send-btn {
+      width: 40px;
+      height: 40px;
+      flex-shrink: 0;
+      font: inherit;
+      background: var(--white);
+      color: var(--bg);
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: opacity 0.15s;
+    }
+    .send-btn:hover { opacity: 0.85; }
+
+    .actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 8px;
+    }
+    .actions button {
+      flex: 1;
+      padding: 8px 0;
+      font: inherit;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: opacity 0.15s, background 0.15s;
+    }
+    button { font: inherit; cursor: pointer; border: none; border-radius: 9px; padding: 10px 14px; font-weight: 600; color: var(--text); background: var(--surface-2); }
+    button:hover { opacity: 0.8; }
+    .ghost {
+      background: transparent;
+      color: var(--muted);
+      border: 1px solid var(--border-2);
+    }
+    .ghost:hover { color: var(--text); border-color: var(--dim); opacity: 1; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-left">
+      <span class="logo">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+          <circle cx="12" cy="12" r="9.5" stroke="currentColor" stroke-width="1.5"/>
+          <line x1="12" y1="2" x2="12" y2="6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+          <line x1="12" y1="18" x2="12" y2="22" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+          <line x1="2" y1="12" x2="6" y2="12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+          <line x1="18" y1="12" x2="22" y2="12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+          <circle cx="12" cy="12" r="2" fill="currentColor"/>
+        </svg>
+      </span>
+      <div class="header-text">
+        <div class="header-title">Focus Planner</div>
+        <div class="header-sub">Set a goal. I'll enforce it.</div>
+      </div>
+    </div>
+    <button id="clear">Clear</button>
+  </header>
+
+  <div id="thread"></div>
+
+  <footer>
+    <div class="deadline">
+      <span>Deadline</span>
+      <input type="date" id="deadline" />
+    </div>
+    <div class="composer">
+      <textarea id="input" placeholder="e.g. Ship my SaaS MVP in 30 days" rows="1"></textarea>
+      <button class="send-btn" id="send" title="Send">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+          <path d="M22 2L11 13" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M22 2L15 22L11 13L2 9L22 2Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </button>
+    </div>
+    <div class="actions">
+      <button class="ghost" id="build">Build my plan</button>
+    </div>
+  </footer>
+
+  <script type="module" src="sidepanel.js"></script>
+</body>
+</html>

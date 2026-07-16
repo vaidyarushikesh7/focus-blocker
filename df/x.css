@@ -1,0 +1,9 @@
+/* Distraction-free X / Twitter (html.fb-df). Hides the Home timeline (For You /
+   Following). Search, notifications, DMs, and profiles stay usable. */
+html.fb-df div[aria-label^="Timeline: Your Home Timeline"] {
+  display: none !important;
+}
+/* Replace the void with breathing room so the column isn't a jarring gap. */
+html.fb-df div[aria-label^="Timeline: Your Home Timeline"] + * {
+  margin-top: 24px;
+}

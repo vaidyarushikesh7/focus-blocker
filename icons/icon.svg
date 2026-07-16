@@ -1,0 +1,19 @@
+<svg width="128" height="128" viewBox="0 0 128 128" xmlns="http://www.w3.org/2000/svg">
+  <!-- background -->
+  <rect width="128" height="128" rx="28" fill="#080808"/>
+
+  <!-- outer ring -->
+  <circle cx="64" cy="64" r="40" fill="none" stroke="#ffffff" stroke-width="3"/>
+
+  <!-- crosshair: top -->
+  <line x1="64" y1="16" x2="64" y2="36" stroke="#ffffff" stroke-width="3" stroke-linecap="round"/>
+  <!-- crosshair: bottom -->
+  <line x1="64" y1="92" x2="64" y2="112" stroke="#ffffff" stroke-width="3" stroke-linecap="round"/>
+  <!-- crosshair: left -->
+  <line x1="16" y1="64" x2="36" y2="64" stroke="#ffffff" stroke-width="3" stroke-linecap="round"/>
+  <!-- crosshair: right -->
+  <line x1="92" y1="64" x2="112" y2="64" stroke="#ffffff" stroke-width="3" stroke-linecap="round"/>
+
+  <!-- center dot -->
+  <circle cx="64" cy="64" r="7" fill="#ffffff"/>
+</svg>

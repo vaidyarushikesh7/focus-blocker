@@ -1,0 +1,678 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Focus Blocker - Settings</title>
+  <style>
+    :root {
+      --bg: #080808;
+      --surface: #0f0f0f;
+      --surface-2: #171717;
+      --surface-3: #1f1f1f;
+      --border: #1c1c1c;
+      --border-2: #272727;
+      --white: #ffffff;
+      --text: #f0f0f0;
+      --text-2: #a0a0a0;
+      --muted: #555555;
+      --dim: #303030;
+      --green: #00e676;
+      --red: #ff4040;
+      --amber: #f0a500;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", system-ui, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      min-height: 100vh;
+    }
+
+    /* ── TOP BAR ── */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background: rgba(8,8,8,0.92);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 0 32px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      height: 52px;
+    }
+    .topbar-logo { color: var(--white); display: flex; }
+    .topbar-title {
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text);
+    }
+    .topbar-sep {
+      width: 1px;
+      height: 16px;
+      background: var(--border-2);
+    }
+    .topbar-sub {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    /* ── LAYOUT ── */
+    .wrap {
+      max-width: 700px;
+      margin: 0 auto;
+      padding: 32px 24px 80px;
+    }
+
+    /* ── SECTION LABEL ── */
+    .section-label {
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 10px;
+      margin-top: 32px;
+      padding-left: 2px;
+    }
+    .section-label:first-of-type { margin-top: 0; }
+
+    /* ── CARDS ── */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+      margin-bottom: 6px;
+    }
+    .card-header {
+      padding: 18px 20px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .card-header-left { flex: 1; }
+    .card-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--white);
+      letter-spacing: -0.01em;
+    }
+    .card-desc {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 3px;
+      line-height: 1.5;
+    }
+    .card-body {
+      padding: 16px 20px;
+    }
+
+    /* row */
+    .row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 13px 20px;
+      border-bottom: 1px solid var(--border);
+      transition: background 0.1s;
+    }
+    .row:last-child { border-bottom: none; }
+    .row:hover { background: rgba(255,255,255,0.015); }
+    .row-left { flex: 1; }
+    .row-label {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text);
+    }
+    .row-hint {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 2px;
+      line-height: 1.5;
+    }
+
+    /* B&W switch */
+    .switch { position: relative; width: 46px; height: 26px; flex-shrink: 0; }
+    .switch input { opacity: 0; width: 0; height: 0; position: absolute; }
+    .slider {
+      position: absolute; inset: 0; cursor: pointer;
+      background: var(--surface-3);
+      border: 1px solid var(--border-2);
+      border-radius: 26px;
+      transition: background 0.2s, border-color 0.2s;
+    }
+    .slider::before {
+      content: "";
+      position: absolute;
+      height: 20px; width: 20px;
+      left: 2px; bottom: 2px;
+      background: var(--dim);
+      border-radius: 50%;
+      transition: transform 0.2s, background 0.2s;
+    }
+    input:checked + .slider {
+      background: var(--white);
+      border-color: var(--white);
+    }
+    input:checked + .slider::before {
+      background: var(--bg);
+      transform: translateX(20px);
+    }
+
+    /* inputs */
+    input[type=text], input[type=time], input[type=number], input[type=password], select, textarea {
+      font: inherit;
+      font-size: 13px;
+      padding: 9px 12px;
+      background: var(--surface-2);
+      border: 1px solid var(--border-2);
+      border-radius: 9px;
+      color: var(--text);
+      outline: none;
+      transition: border-color 0.15s;
+    }
+    input[type=text]:focus, input[type=password]:focus,
+    input[type=time]:focus, input[type=number]:focus, select:focus {
+      border-color: var(--dim);
+    }
+    input::placeholder { color: var(--muted); }
+
+    /* buttons */
+    button {
+      font: inherit;
+      cursor: pointer;
+      border: none;
+      border-radius: 9px;
+      padding: 9px 16px;
+      font-weight: 600;
+      font-size: 12px;
+      transition: opacity 0.15s, background 0.15s;
+    }
+    .btn-primary {
+      background: var(--white);
+      color: var(--bg);
+      letter-spacing: 0.01em;
+    }
+    .btn-primary:hover { opacity: 0.88; }
+    .btn-ghost {
+      background: transparent;
+      color: var(--muted);
+      border: 1px solid var(--border-2);
+    }
+    .btn-ghost:hover { color: var(--text); border-color: var(--dim); }
+    .btn-danger {
+      background: transparent;
+      color: var(--red);
+      border: 1px solid rgba(255, 64, 64, 0.3);
+    }
+    .btn-danger:hover { background: rgba(255, 64, 64, 0.06); }
+
+    /* inline add row */
+    .add-row {
+      display: flex;
+      gap: 8px;
+      padding: 14px 20px;
+      border-bottom: 1px solid var(--border);
+    }
+    .add-row input { flex: 1; }
+
+    /* blocklist */
+    .domain-list {
+      list-style: none;
+      max-height: 220px;
+      overflow-y: auto;
+      scrollbar-width: thin;
+      scrollbar-color: var(--dim) transparent;
+    }
+    .domain-list li {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 20px;
+      border-bottom: 1px solid var(--border);
+      font-family: ui-monospace, "SF Mono", Menlo, monospace;
+      font-size: 12px;
+      color: var(--text-2);
+      transition: background 0.1s;
+    }
+    .domain-list li:hover { background: rgba(255,255,255,0.02); }
+    .domain-list li:last-child { border-bottom: none; }
+    .remove {
+      background: transparent;
+      color: var(--muted);
+      padding: 3px 10px;
+      font-size: 12px;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: color 0.15s;
+    }
+    .remove:hover { color: var(--red); }
+
+    /* grid 2 */
+    .grid2 {
+      display: flex;
+      gap: 12px;
+      padding: 14px 20px;
+    }
+    .grid2 > div { flex: 1; }
+    .grid2 label {
+      display: block;
+      font-size: 11px;
+      color: var(--muted);
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      margin-bottom: 7px;
+    }
+    .grid2 input { width: 100%; }
+
+    /* days picker */
+    .days-row {
+      display: flex;
+      gap: 6px;
+      padding: 14px 20px;
+    }
+    .days-row label {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--muted);
+      gap: 5px;
+      cursor: pointer;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .days-row input[type=checkbox] {
+      accent-color: var(--white);
+      width: 14px;
+      height: 14px;
+    }
+
+    /* stats */
+    .stat-grid {
+      display: flex;
+      gap: 8px;
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border);
+    }
+    .stat {
+      flex: 1;
+      background: var(--surface-2);
+      border: 1px solid var(--border-2);
+      border-radius: 10px;
+      padding: 14px 12px;
+      text-align: center;
+    }
+    .stat .num {
+      font-size: 28px;
+      font-weight: 800;
+      color: var(--white);
+      letter-spacing: -0.04em;
+      font-variant-numeric: tabular-nums;
+      line-height: 1;
+    }
+    .stat .cap {
+      color: var(--muted);
+      font-size: 10px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-top: 6px;
+    }
+    .bars-section { padding: 14px 20px; }
+    .bar-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 7px 0;
+      font-size: 12px;
+    }
+    .bar-row .d {
+      width: 140px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-family: ui-monospace, "SF Mono", Menlo, monospace;
+      color: var(--text-2);
+      font-size: 11px;
+    }
+    .bar-wrap { flex: 1; height: 4px; background: var(--surface-3); border-radius: 2px; }
+    .bar { height: 4px; background: var(--white); border-radius: 2px; min-width: 2px; }
+    .bar-row .n { color: var(--muted); width: 28px; text-align: right; font-size: 11px; }
+
+    /* save confirmation */
+    .saved {
+      font-size: 11px;
+      color: var(--green);
+      letter-spacing: 0.04em;
+      opacity: 0;
+      transition: opacity 0.2s;
+    }
+    .saved.show { opacity: 1; }
+
+    /* plan summary */
+    .plan-summary {
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.6;
+      padding: 0 20px 16px;
+    }
+
+    /* card footer row */
+    .card-footer {
+      padding: 12px 20px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    /* ── FRICTION MODAL ── */
+    .overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.75);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 100;
+    }
+    .overlay.show { display: flex; }
+    .modal {
+      background: var(--surface);
+      border: 1px solid var(--border-2);
+      border-radius: 18px;
+      padding: 32px;
+      max-width: 420px;
+      width: 100%;
+      text-align: center;
+      box-shadow: 0 32px 80px rgba(0,0,0,0.7);
+    }
+    .modal-icon {
+      margin-bottom: 20px;
+      color: var(--muted);
+      display: flex;
+      justify-content: center;
+    }
+    .modal h3 {
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--white);
+      margin-bottom: 8px;
+    }
+    .modal p {
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.6;
+    }
+    .modal .countdown {
+      font-size: 44px;
+      font-weight: 800;
+      color: var(--white);
+      letter-spacing: -0.04em;
+      margin: 20px 0;
+      font-variant-numeric: tabular-nums;
+    }
+    .modal input[type=text] {
+      width: 100%;
+      margin: 12px 0;
+      text-align: center;
+      font-size: 14px;
+    }
+    .modal p.hint {
+      font-size: 11px;
+      letter-spacing: 0.04em;
+      margin: 4px 0 16px;
+    }
+    .modal .mrow { display: flex; gap: 10px; }
+    .modal .mrow button { flex: 1; padding: 11px; font-size: 13px; }
+
+    .count-hint {
+      font-size: 11px;
+      color: var(--muted);
+      padding: 10px 20px 14px;
+      display: block;
+    }
+  </style>
+</head>
+<body>
+  <!-- TOPBAR -->
+  <div class="topbar">
+    <span class="topbar-logo">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+        <circle cx="12" cy="12" r="9.5" stroke="currentColor" stroke-width="1.5"/>
+        <line x1="12" y1="2" x2="12" y2="6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+        <line x1="12" y1="18" x2="12" y2="22" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+        <line x1="2" y1="12" x2="6" y2="12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+        <line x1="18" y1="12" x2="22" y2="12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+        <circle cx="12" cy="12" r="2" fill="currentColor"/>
+      </svg>
+    </span>
+    <span class="topbar-title">Focus Blocker</span>
+    <div class="topbar-sep"></div>
+    <span class="topbar-sub">Settings, changes apply instantly</span>
+  </div>
+
+  <div class="wrap">
+
+    <!-- ── AI PLANNER ── -->
+    <div class="section-label">AI Planner</div>
+    <div class="card">
+      <div class="card-header">
+        <div class="card-header-left">
+          <div class="card-title">Focus Planner</div>
+          <div class="card-desc">Tell it your goal and deadline. It builds and enforces a plan.</div>
+        </div>
+        <button class="btn-primary" id="openPlanner">Open planner</button>
+      </div>
+
+      <div class="add-row">
+        <input type="password" id="apiKey" placeholder="OpenRouter key, sk-or-v1-…" style="flex:1;" />
+        <button class="btn-primary" id="saveKey">Save</button>
+        <span class="saved" id="keySaved">saved</span>
+      </div>
+
+      <div class="grid2">
+        <div>
+          <label>Model</label>
+          <input type="text" id="model" />
+        </div>
+      </div>
+
+      <div class="plan-summary" id="planSummary"></div>
+    </div>
+
+    <!-- ── BLOCKING ── -->
+    <div class="section-label">Blocking</div>
+    <div class="card">
+      <div class="row">
+        <div class="row-left">
+          <div class="row-label">Block listed sites</div>
+          <div class="row-hint" id="blockHint"></div>
+        </div>
+        <label class="switch"><input type="checkbox" id="enabled"><span class="slider"></span></label>
+      </div>
+    </div>
+
+    <!-- ── DISTRACTION-FREE ── -->
+    <div class="section-label">Distraction-Free Modes</div>
+    <div class="card">
+      <div class="row">
+        <div class="row-left">
+          <div class="row-label">Hide YouTube Shorts</div>
+          <div class="row-hint">Shorts hidden. /shorts links open as normal videos.</div>
+        </div>
+        <label class="switch"><input type="checkbox" id="hideShorts"><span class="slider"></span></label>
+      </div>
+      <div class="row">
+        <div class="row-left">
+          <div class="row-label">Kill YouTube home feed</div>
+          <div class="row-hint">Search and subscriptions only. No recommendations.</div>
+        </div>
+        <label class="switch"><input type="checkbox" id="ytFeed"><span class="slider"></span></label>
+      </div>
+      <div class="row">
+        <div class="row-left">
+          <div class="row-label">Kill social feeds</div>
+          <div class="row-hint">Strips infinite scroll on Reddit, X, Instagram, LinkedIn.</div>
+        </div>
+        <label class="switch"><input type="checkbox" id="socialFeeds"><span class="slider"></span></label>
+      </div>
+    </div>
+
+    <!-- ── SCHEDULE ── -->
+    <div class="section-label">Schedule</div>
+    <div class="card">
+      <div class="row">
+        <div class="row-left">
+          <div class="row-label">Auto-block during focus hours</div>
+          <div class="row-hint">Blocking turns on automatically in the window below.</div>
+        </div>
+        <label class="switch"><input type="checkbox" id="schedEnabled"><span class="slider"></span></label>
+      </div>
+      <div class="days-row" id="days"></div>
+      <div class="grid2">
+        <div><label>Start</label><input type="time" id="schedStart" /></div>
+        <div><label>End</label><input type="time" id="schedEnd" /></div>
+      </div>
+    </div>
+
+    <!-- ── POMODORO ── -->
+    <div class="section-label">Pomodoro</div>
+    <div class="card">
+      <div class="row" style="padding-top:14px; padding-bottom:14px;">
+        <div class="row-left">
+          <div class="row-label">Start and stop from the toolbar popup</div>
+          <div class="row-hint">Blocking is forced on during work phases.</div>
+        </div>
+      </div>
+      <div class="grid2">
+        <div><label>Work (minutes)</label><input type="number" id="workMin" min="5" max="120" /></div>
+        <div><label>Break (minutes)</label><input type="number" id="breakMin" min="1" max="60" /></div>
+      </div>
+    </div>
+
+    <!-- ── REDIRECT ── -->
+    <div class="section-label">Redirect</div>
+    <div class="card">
+      <div class="row">
+        <div class="row-left">
+          <div class="row-label">Redirect blocked sites to a goal URL</div>
+          <div class="row-hint">Sends you to your todo list or goal doc instead of the block page.</div>
+        </div>
+        <label class="switch"><input type="checkbox" id="redirEnabled"><span class="slider"></span></label>
+      </div>
+      <div class="add-row">
+        <input type="text" id="redirUrl" placeholder="https://your-goal-or-todo-page" style="flex:1;" />
+        <button class="btn-primary" id="saveRedir">Save</button>
+        <span class="saved" id="redirSaved">saved</span>
+      </div>
+    </div>
+
+    <!-- ── FRICTION ── -->
+    <div class="section-label">Friction Gate</div>
+    <div class="card">
+      <div class="row">
+        <div class="row-left">
+          <div class="row-label">Unblock friction</div>
+          <div class="row-hint">Wait + type a phrase before weakening protection. Kills impulse unblocks.</div>
+        </div>
+      </div>
+      <div class="grid2">
+        <div><label>Delay (seconds)</label><input type="number" id="fricDelay" min="0" max="120" /></div>
+        <div><label>Phrase to type</label><input type="text" id="fricPhrase" /></div>
+      </div>
+      <div class="card-footer">
+        <button class="btn-primary" id="saveFric">Save friction</button>
+        <span class="saved" id="fricSaved">saved</span>
+      </div>
+    </div>
+
+    <!-- ── BLOCKLIST ── -->
+    <div class="section-label">Blocklist</div>
+    <div class="card">
+      <div class="add-row">
+        <input type="text" id="domainInput" placeholder="netflix.com" style="flex:1;" />
+        <button class="btn-primary" id="addBtn">Add</button>
+      </div>
+      <ul class="domain-list" id="list"></ul>
+      <span class="count-hint" id="count"></span>
+    </div>
+
+    <!-- ── STATS ── -->
+    <div class="section-label">Focus Stats</div>
+    <div class="card">
+      <div class="stat-grid">
+        <div class="stat">
+          <div class="num" id="streakNum">0</div>
+          <div class="cap">Day streak</div>
+        </div>
+        <div class="stat">
+          <div class="num" id="todayNum">0</div>
+          <div class="cap">Blocks today</div>
+        </div>
+        <div class="stat">
+          <div class="num" id="totalNum">0</div>
+          <div class="cap">All-time blocks</div>
+        </div>
+      </div>
+      <div class="bars-section" id="bars"></div>
+    </div>
+
+    <!-- ── SYNC ── -->
+    <div class="section-label">Sync</div>
+    <div class="card">
+      <div class="row">
+        <div class="row-left">
+          <div class="row-label">Sync settings across devices</div>
+          <div class="row-hint">Mirrors settings via your Chrome account. API key never syncs.</div>
+        </div>
+        <label class="switch"><input type="checkbox" id="sync"><span class="slider"></span></label>
+      </div>
+    </div>
+
+  </div><!-- /.wrap -->
+
+  <!-- ── FRICTION MODAL ── -->
+  <div class="overlay" id="overlay">
+    <div class="modal">
+      <div class="modal-icon">
+        <svg width="32" height="32" viewBox="0 0 24 24" fill="none">
+          <rect x="3" y="11" width="18" height="11" rx="2" stroke="currentColor" stroke-width="1.5"/>
+          <path d="M7 11V7a5 5 0 0110 0v4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <h3 id="fricTitle">Weakening protection</h3>
+      <p>Wait, then type the phrase to confirm.</p>
+      <div class="countdown" id="fricCount">15</div>
+      <input type="text" id="fricInput" placeholder="type the phrase here" autocomplete="off" />
+      <p class="hint" id="fricTarget"></p>
+      <div class="mrow">
+        <button class="btn-ghost" id="fricCancel">Keep focus</button>
+        <button class="btn-primary" id="fricConfirm" disabled>Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="options.js"></script>
+</body>
+</html>
